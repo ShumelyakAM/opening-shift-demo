@@ -333,7 +333,7 @@
     const zoom = document.querySelector("#zoom");
     const zoomPic = document.querySelector("#zoom-pic");
     const mediaTypes = {
-      memo: "image/png", video: "video/mp4", trainerFrame:"text/html;charset=utf-8"
+      memo: "image/png", video: "video/mp4"
     };
     const materials = JSON.parse(document.querySelector("#materials").textContent);
     const urls = new Map();
@@ -353,7 +353,11 @@
       sections.forEach(section => section.hidden = section !== active);
       if (id === "memo" && !memoPic.getAttribute("src")) memoPic.src = materialUrl("memo");
       if (id === "lesson" && !video.getAttribute("src")) video.src = materialUrl("video");
-      if (id === "practice" && !exercise.getAttribute("src")) exercise.src = materialUrl("trainerFrame");
+      if (id === "practice" && !exercise.hasAttribute("srcdoc")) {
+        const bytes = Uint8Array.from(atob(materials.trainerFrame), chr => chr.charCodeAt(0));
+        exercise.srcdoc = new TextDecoder().decode(bytes);
+        delete materials.trainerFrame;
+      }
       if (id === "dashboard") { readProgress(); refreshDashboard(); }
       const heading = active.querySelector("h2");
       heading.focus({preventScroll:true});
